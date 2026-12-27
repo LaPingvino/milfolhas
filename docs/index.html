@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>milfolhas — muziek-OCR in je browser / music OCR in your browser</title>
+<meta name="description" content="milfolhas: browser-native optical music recognition in Go/WebAssembly. Sheet music in, editable ABC out. The image never leaves your browser.">
+<style>
+body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 44rem; margin: 1rem auto; padding: 0 1rem; }
+textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; }
+button, input { font: inherit; margin: 0.25rem 0; }
+:focus-visible { outline: 3px solid #005fcc; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+<h1>milfolhas</h1>
+<p>
+<button type="button" id="lang-nl" lang="nl">Nederlands</button>
+<button type="button" id="lang-en" lang="en">English</button>
+</p>
+<p data-i18n="tagline">Bladmuziek erin, bewerkbare ABC-notatie eruit — muziek-OCR die volledig in je browser draait (Go/WebAssembly). Je afbeelding verlaat je browser nooit; er is geen server en geen installatie.</p>
+<p data-i18n="limits">Versie 0 leest één melodielijn in vioolsleutel van schoon drukwerk. Onzekere noten worden als tekst gemeld, nooit alleen met kleur. Controleer en bewerk de ABC hieronder voordat je hem gebruikt.</p>
+</header>
+<main>
+<p>
+<label for="file" data-i18n="fileLabel">Kies een afbeelding van bladmuziek (PNG of JPEG)</label><br>
+<input type="file" id="file" accept="image/png,image/jpeg">
+</p>
+<p><button type="button" id="sample" data-i18n="sample">Probeer het voorbeeld (synthetische partituur)</button></p>
+<p id="status" role="status" aria-live="polite"></p>
+<p>
+<label for="abc" data-i18n="abcLabel">ABC-notatie (bewerkbaar)</label><br>
+<textarea id="abc" rows="10" cols="60"></textarea>
+</p>
+<h2 data-i18n="uncertaintyHeading">Onzekerheden en waarschuwingen</h2>
+<ul id="uncertainty"></ul>
+</main>
+<footer>
+<p><span data-i18n="licence">milfolhas is vrije software onder de AGPL-3.0.</span>
+<a href="https://github.com/LaPingvino/milfolhas" data-i18n="source">Broncode op GitHub</a>.</p>
+</footer>
+<script src="wasm_exec.js"></script>
+<script>
+"use strict";
+const STRINGS = {
+  nl: {
+    tagline: "Bladmuziek erin, bewerkbare ABC-notatie eruit — muziek-OCR die volledig in je browser draait (Go/WebAssembly). Je afbeelding verlaat je browser nooit; er is geen server en geen installatie.",
+    limits: "Versie 0 leest één melodielijn in vioolsleutel van schoon drukwerk. Onzekere noten worden als tekst gemeld, nooit alleen met kleur. Controleer en bewerk de ABC hieronder voordat je hem gebruikt.",
+    fileLabel: "Kies een afbeelding van bladmuziek (PNG of JPEG)",
+    sample: "Probeer het voorbeeld (synthetische partituur)",
+    abcLabel: "ABC-notatie (bewerkbaar)",
+    uncertaintyHeading: "Onzekerheden en waarschuwingen",
+    licence: "milfolhas is vrije software onder de AGPL-3.0.",
+    source: "Broncode op GitHub",
+    loading: "Muziek-OCR laden…",
+    reading: "Partituur lezen…",
+    done: (n) => n + " noten gevonden. De ABC staat in het tekstvak hieronder.",
+    none: "Geen onzekerheden gemeld.",
+    unknownSymbols: (n) => n + " onbekende symbolen gevonden (positie in de ruwe uitvoer van de herkenner).",
+    error: (m) => "Er ging iets mis: " + m
+  },
+  en: {
+    tagline: "Sheet music in, editable ABC notation out — music OCR that runs entirely in your browser (Go/WebAssembly). Your image never leaves your browser; there is no server and no install.",
+    limits: "Version 0 reads one melodic line in treble clef from clean print. Uncertain notes are reported as text, never by colour alone. Check and edit the ABC below before using it.",
+    fileLabel: "Choose a sheet-music image (PNG or JPEG)",
+    sample: "Try the sample (synthetic score)",
+    abcLabel: "ABC notation (editable)",
+    uncertaintyHeading: "Uncertainties and warnings",
+    licence: "milfolhas is free software under the AGPL-3.0.",
+    source: "Source code on GitHub",
+    loading: "Loading music OCR…",
+    reading: "Reading score…",
+    done: (n) => n + " notes found. The ABC is in the text box below.",
+    none: "No uncertainties reported.",
+    unknownSymbols: (n) => n + " unknown symbols found (positions in the recogniser's raw output).",
+    error: (m) => "Something went wrong: " + m
+  }
+};
+let lang = "nl";
+let wasmReady = null;
+
+function setLang(next) {
+  lang = next;
+  document.documentElement.lang = next;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const s = STRINGS[lang][el.dataset.i18n];
+    if (typeof s === "string") el.textContent = s;
+  });
+}
+document.getElementById("lang-nl").addEventListener("click", () => setLang("nl"));
+document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+
+function status(msg) { document.getElementById("status").textContent = msg; }
+
+async function loadWasm() {
+  if (!wasmReady) {
+    status(STRINGS[lang].loading);
+    wasmReady = (async () => {
+      const go = new Go();
+      const res = await WebAssembly.instantiateStreaming(fetch("milfolhas.wasm"), go.importObject);
+      go.run(res.instance); // never resolves; registers helipadOMR
+    })();
+  }
+  await wasmReady;
+  // helipadOMR is registered synchronously once the Go runtime starts.
+  for (let i = 0; i < 100 && typeof window.helipadOMR !== "function"; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  if (typeof window.helipadOMR !== "function") throw new Error("WASM did not start");
+}
+
+async function recognize(bytes) {
+  try {
+    await loadWasm();
+    status(STRINGS[lang].reading);
+    await new Promise((r) => setTimeout(r, 10)); // let the status announce
+    const out = JSON.parse(window.helipadOMR(new Uint8Array(bytes)));
+    if (out.error) throw new Error(out.error);
+    document.getElementById("abc").value = out.abc || "";
+    const items = [];
+    (out.result.warnings || []).forEach((w) => items.push(w));
+    (out.result.notes || []).forEach((n, i) => {
+      if (n.uncertain) items.push("Note " + (i + 1) + " (" + n.name + n.octave + "): " + n.uncertain);
+    });
+    const unknown = (out.result.symbols || []).filter((s) => s.kind === "unknown").length;
+    if (unknown) items.push(STRINGS[lang].unknownSymbols(unknown));
+    const list = document.getElementById("uncertainty");
+    list.replaceChildren(...(items.length ? items : [STRINGS[lang].none]).map((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      return li;
+    }));
+    status(STRINGS[lang].done((out.result.notes || []).length));
+  } catch (e) {
+    status(STRINGS[lang].error(e.message || String(e)));
+  }
+}
+
+document.getElementById("file").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0];
+  if (f) recognize(await f.arrayBuffer());
+});
+document.getElementById("sample").addEventListener("click", async () => {
+  try {
+    const res = await fetch("sample.png");
+    if (!res.ok) throw new Error("sample.png " + res.status);
+    recognize(await res.arrayBuffer());
+  } catch (e) {
+    status(STRINGS[lang].error(e.message || String(e)));
+  }
+});
+setLang("nl");
+</script>
+</body>
+</html>

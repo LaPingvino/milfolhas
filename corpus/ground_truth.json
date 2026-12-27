@@ -1,0 +1,197 @@
+{
+ "spacing": 18,
+ "clef": "treble",
+ "time": "4/4",
+ "notes": [
+  {
+   "step": 0,
+   "name": "E",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 280,
+   "y": 222.0,
+   "system_top": 150
+  },
+  {
+   "step": 2,
+   "name": "G",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 398,
+   "y": 204.0,
+   "system_top": 150
+  },
+  {
+   "step": 4,
+   "name": "B",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 516,
+   "y": 186.0,
+   "system_top": 150
+  },
+  {
+   "step": 5,
+   "name": "C",
+   "octave": 5,
+   "beats": 1,
+   "accidental": null,
+   "x": 634,
+   "y": 177.0,
+   "system_top": 150
+  },
+  {
+   "step": 4,
+   "name": "B",
+   "octave": 4,
+   "beats": 0.5,
+   "accidental": null,
+   "x": 752,
+   "y": 186.0,
+   "system_top": 150
+  },
+  {
+   "step": 2,
+   "name": "G",
+   "octave": 4,
+   "beats": 0.5,
+   "accidental": null,
+   "x": 870,
+   "y": 204.0,
+   "system_top": 150
+  },
+  {
+   "step": 0,
+   "name": "E",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 988,
+   "y": 222.0,
+   "system_top": 150
+  },
+  {
+   "step": 1,
+   "name": "F",
+   "octave": 4,
+   "beats": 1,
+   "accidental": "#",
+   "x": 1106,
+   "y": 213.0,
+   "system_top": 150
+  },
+  {
+   "step": 2,
+   "name": "G",
+   "octave": 4,
+   "beats": 2,
+   "accidental": null,
+   "x": 1224,
+   "y": 204.0,
+   "system_top": 150
+  },
+  {
+   "step": 4,
+   "name": "B",
+   "octave": 4,
+   "beats": 1.5,
+   "accidental": null,
+   "x": 1374,
+   "y": 186.0,
+   "system_top": 150
+  },
+  {
+   "step": 7,
+   "name": "E",
+   "octave": 5,
+   "beats": 1,
+   "accidental": null,
+   "x": 280,
+   "y": 569.0,
+   "system_top": 560
+  },
+  {
+   "step": 6,
+   "name": "D",
+   "octave": 5,
+   "beats": 1,
+   "accidental": "b",
+   "x": 398,
+   "y": 578.0,
+   "system_top": 560
+  },
+  {
+   "step": 5,
+   "name": "C",
+   "octave": 5,
+   "beats": 1,
+   "accidental": null,
+   "x": 516,
+   "y": 587.0,
+   "system_top": 560
+  },
+  {
+   "step": 4,
+   "name": "B",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 634,
+   "y": 596.0,
+   "system_top": 560
+  },
+  {
+   "step": 9,
+   "name": "G",
+   "octave": 5,
+   "beats": 2,
+   "accidental": null,
+   "x": 752,
+   "y": 551.0,
+   "system_top": 560
+  },
+  {
+   "step": 7,
+   "name": "E",
+   "octave": 5,
+   "beats": 0.5,
+   "accidental": null,
+   "x": 902,
+   "y": 569.0,
+   "system_top": 560
+  },
+  {
+   "step": 5,
+   "name": "C",
+   "octave": 5,
+   "beats": 0.5,
+   "accidental": null,
+   "x": 1020,
+   "y": 587.0,
+   "system_top": 560
+  },
+  {
+   "step": 4,
+   "name": "B",
+   "octave": 4,
+   "beats": 1,
+   "accidental": null,
+   "x": 1138,
+   "y": 596.0,
+   "system_top": 560
+  },
+  {
+   "step": -2,
+   "name": "C",
+   "octave": 4,
+   "beats": 4,
+   "accidental": null,
+   "x": 1256,
+   "y": 650.0,
+   "system_top": 560
+  }
+ ]
+}

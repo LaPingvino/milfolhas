@@ -1,0 +1,3 @@
+*.wasm
+/omrproto
+__pycache__/
